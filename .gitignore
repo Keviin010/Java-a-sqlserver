@@ -1,0 +1,12 @@
+# Archivos compilados de Java
+*.class
+
+# Directorios de compilación
+target/
+out/
+bin/
+
+# Configuración local de IDE y editores
+.idea/
+*.iml
+.vscode/
