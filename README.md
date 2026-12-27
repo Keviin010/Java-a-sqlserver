@@ -1,80 +1,118 @@
 # Java-a-sqlserver
 
-Repositorio de Kevin Royo orientado, por su nombre, a un proyecto de Java y SQL Server.
-
-> **Estado actual:** la rama de partida solo contiene un `README.md` vacío. Todavía no hay código fuente, dependencias ni scripts de base de datos versionados. Esta documentación describe el contenido disponible, sin atribuirle funcionalidades que no se han implementado.
+Aplicación de consola en Java para gestionar productos en Microsoft SQL Server mediante JDBC y el patrón DAO. Incluye un CRUD de `Producto`, una demostración explícita y pruebas unitarias del modelo.
 
 ## Tecnologías
 
-| Tecnología | Estado en el repositorio |
-| --- | --- |
-| Markdown | Documentación del proyecto. |
-| Java | Mencionado en el nombre del repositorio; no hay archivos `.java` ni una versión de JDK definida. |
-| SQL Server | Mencionado en el nombre del repositorio; no hay scripts SQL ni una conexión implementada. |
-
-No se incluyen archivos `pom.xml` o `build.gradle`, ni dependencias o controladores JDBC declarados.
+- **Java 17**.
+- **Maven** para dependencias, compilación y pruebas.
+- Driver de Microsoft SQL Server **mssql-jdbc 12.8.1.jre11**.
+- **JUnit 5** (JUnit Jupiter 5.11.4).
+- **SQL Server** como base de datos.
 
 ## Funcionalidades
 
-Actualmente no hay funcionalidades ejecutables publicadas. No se han encontrado clases Java, métodos de conexión a SQL Server ni operaciones de consulta, inserción, actualización o eliminación.
+El CRUD de `Producto` permite:
+- Crear un producto y recuperar su identificador generado.
+- Buscar por identificador y listar los productos ordenados por identificador.
+- Actualizar nombre, precio y stock.
+- Eliminar por identificador.
 
-## Estructura
+La implementación `ProductoDaoImpl` utiliza consultas parametrizadas con `PreparedStatement` y cierra conexiones y recursos con `try-with-resources`. Cada operación abre su propia conexión. El modelo contiene `id`, `nombre`, `precio` y `stock`.
+
+## Estructura del proyecto
 
 ```text
-Java-a-sqlserver/
-├── .gitignore   # Exclusiones de compilación y configuración local de IDE
-└── README.md    # Documentación del repositorio
+.
+├── .github/workflows/ci.yml       # CI: Java 17 y mvn -B verify
+├── sql/schema.sql                # Creación de dbo.productos
+├── src/
+│   ├── main/java/com/keviin010/sqlserver/
+│   │   ├── App.java              # Demostración con --demo
+│   │   ├── config/DatabaseConfig.java
+│   │   ├── dao/ProductoDao.java
+│   │   ├── dao/ProductoDaoImpl.java
+│   │   └── model/Producto.java
+│   └── test/java/com/keviin010/sqlserver/model/
+│       └── ProductoTest.java
+├── .gitignore
+├── CHANGELOG.md
+├── LICENSE
+├── pom.xml
+└── README.md
 ```
 
 ## Requisitos
 
-- Git, si quieres clonar el repositorio.
-- Un editor de texto para consultar o modificar la documentación.
+- JDK 17 y Maven disponibles en la terminal.
+- Acceso a los repositorios de dependencias de Maven para la primera compilación.
+- Para ejecutar el CRUD: una instancia accesible de SQL Server, una base de datos de destino y un usuario con permisos adecuados sobre `dbo.productos`.
+- Un cliente SQL, como SQL Server Management Studio o `sqlcmd`, para ejecutar el esquema.
 
-No es posible determinar una versión de Java, de SQL Server o de un controlador JDBC a partir del contenido actual. Tampoco hay un sistema de compilación configurado.
+Las pruebas unitarias actuales comprueban el modelo y **no requieren SQL Server**. No son pruebas de integración del DAO ni validan la conectividad real.
 
 ## Configuración de la base de datos
 
-No hay una base de datos, esquema, tablas, scripts de inicialización ni parámetros de conexión definidos en el repositorio. Por tanto, todavía no existe una configuración de base de datos que pueda reproducirse.
+`DatabaseConfig` lee exclusivamente estas variables de entorno; las tres son obligatorias y no pueden estar vacías:
 
-Como referencia documental para una futura implementación, estos serían **valores ficticios**, no una configuración que el proyecto lea actualmente:
-
-| Parámetro | Ejemplo ilustrativo |
+| Variable | Contenido |
 | --- | --- |
-| Servidor | `localhost` |
-| Puerto | `1433` |
-| Base de datos | `base_de_datos_ejemplo` |
-| Usuario | `usuario_ejemplo` |
-| Contraseña | `<definir_localmente>` |
+| `DB_URL` | URL de conexión JDBC de tu instancia y base de datos de SQL Server. |
+| `DB_USER` | Usuario de la base de datos. |
+| `DB_PASSWORD` | Contraseña del usuario. |
 
-No publiques contraseñas ni otros secretos en el código o en la documentación. Cuando se incorpore la conexión, documenta el mecanismo real de configuración y los pasos de preparación de la base de datos.
-
-## Cómo utilizarlo
-
-Clona el repositorio y entra en su directorio:
-
+Ejemplo para una terminal Bash o Zsh:
 ```bash
-git clone https://github.com/Keviin010/Java-a-sqlserver.git
-cd Java-a-sqlserver
+export DB_URL='<tu-url-jdbc>'
+export DB_USER='<usuario>'
+export DB_PASSWORD='<contraseña>'
 ```
 
-Abre `README.md` con tu editor habitual.
+Sustituye los placeholders en tu entorno local por los valores de tu instalación. No guardes credenciales en el código ni las subas al repositorio. La aplicación no carga automáticamente archivos `.env`.
 
-### Ejecución de la aplicación
+### Crear la tabla
 
-Por ahora no se puede compilar ni ejecutar una aplicación desde este repositorio: no incluye código fuente, clase principal ni instrucciones de compilación verificables. No hay comandos de Maven, Gradle o Java que puedan documentarse como funcionales en este estado.
+Antes de ejecutar la demostración, abre [sql/schema.sql](sql/schema.sql) en tu cliente SQL y ejecútalo **en la base de datos de destino**. El script crea `dbo.productos` con un identificador autogenerado, nombre, precio y stock; no crea la base de datos.
 
-## Próximos pasos sugeridos
+Ejecuta el script una sola vez sobre una base donde la tabla todavía no exista: no contiene una comprobación de existencia.
 
-Estas tareas son propuestas, no funcionalidades existentes:
+## Compilar y probar
 
-- Incorporar el código fuente Java y definir la clase de entrada.
-- Declarar la versión de Java y las dependencias necesarias.
-- Añadir los scripts de base de datos que utilice la aplicación.
-- Documentar la conexión real a SQL Server sin incluir credenciales.
-- Añadir instrucciones de compilación, ejecución y pruebas verificadas con el código.
+Desde la carpeta que contiene `pom.xml`:
 
-## Autor
+```bash
+mvn package
+mvn test
+```
 
-**Kevin Royo** · [@Keviin010](https://github.com/Keviin010)
+`mvn package` compila, ejecuta las pruebas y genera el paquete en `target/`. `mvn test` permite ejecutar las pruebas por separado. El workflow de [GitHub Actions](.github/workflows/ci.yml) ejecuta `mvn -B verify` con Java 17 en los eventos `push` y `pull_request`.
 
+## Ejecutar la demostración
+
+Con la tabla creada y las variables de entorno configuradas:
+
+```bash
+mvn compile exec:java -Dexec.args="--demo"
+```
+
+> **Advertencia:** `--demo` modifica la base de datos configurada. Crea un producto de ejemplo, lo consulta, cambia su stock, lista productos e intenta eliminar el producto creado en un bloque `finally`. Úsalo solo en un entorno de desarrollo o pruebas, nunca con datos de producción. Un error de conexión u operación puede impedir que finalice la limpieza.
+
+Sin el argumento `--demo`, `App` muestra las instrucciones de uso y termina sin ejecutar el CRUD.
+
+## Flujo de ramas
+
+- `main`: código estable.
+- `develop`: integración de cambios antes de incorporarlos a la rama estable.
+- `feature/*`: nuevas funcionalidades, desarrolladas a partir de `develop` y propuestas para su integración mediante pull request.
+
+## Versionado
+
+Se utiliza **versionado semántico** con el formato `MAJOR.MINOR.PATCH` y tags `vMAJOR.MINOR.PATCH`: cambios incompatibles, nuevas funcionalidades compatibles y correcciones, respectivamente. La versión declarada actualmente en `pom.xml` es `0.1.0`, una versión preliminar.
+
+Consulta el historial en [CHANGELOG.md](CHANGELOG.md).
+
+## Licencia y autor
+
+Distribuido bajo la [licencia MIT](LICENSE).
+
+**Kevin Royo** — GitHub: [Keviin010](https://github.com/Keviin010).
