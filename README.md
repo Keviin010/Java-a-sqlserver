@@ -1,4 +1,4 @@
-# Java-a-sqlserver
+# java-sqlserver-crud
 
 Aplicación de consola en Java para gestionar productos en Microsoft SQL Server mediante JDBC y el patrón DAO. Incluye un CRUD de `Producto`, una demostración explícita y pruebas unitarias del modelo.
 
